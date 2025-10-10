@@ -38,10 +38,11 @@ sub_pit2024 |>
   geom_bar(mapping = aes(x = coc_category), color = "white", fill = "blue", linewidth = 0.5)+
   labs(title = "Continuums of Care by Category", 
        subtitle = "Distribution of CoCs according to urbanicity", 
-       x = "Number of CoCs",
-       y = "Community Type",
+       y = "Number of CoCs",
+       x = "Community Type",
        caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
-  scale_x_discrete(labels = c("Largely Rural CoC" = "Largely Rural", "Largely Suburban CoC" = "Largely Suburban", "Major City CoC" = "Major City", "Other Largely Urban CoC" = "Other Largely Urban"))
+  scale_x_discrete(labels = c("Largely Rural CoC" = "Largely Rural", "Largely Suburban CoC" = "Largely Suburban", "Major City CoC" = "Major City", "Other Largely Urban CoC" = "Other Largely Urban")) +
+  theme_minimal()
 
 ```
 
@@ -61,11 +62,13 @@ sub_pit2024 |>
   ggplot(mapping = aes(x = overall_homeless, y = pct_unsheltered)) +
   geom_point(color = "purple") +
   geom_smooth(method = lm) +
-  labs(title = "Comparison between CoC Size and Unsheltered Homelessness", 
+  labs(title = "COC Size vs Unsheltered Homelessness", 
+       subtitle = "A comparison between the total homeless population and the unsheltered homeless rate by CoC", 
        x = "Total Homeless Population (by CoC)",
        y = "% Unsheltered",
        caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
-  scale_x_continuous(limits = c(50, 1000))
+  scale_x_continuous(limits = c(50, 1000)) +
+  theme_minimal()
 
 ```
 
@@ -83,10 +86,12 @@ sub_pit2024 |>
   mutate(pct_es = (sheltered_es_homeless/sheltered_total_homeless)*100) |>
   ggplot(mapping = aes(x = pct_es)) +
   geom_histogram(bins = 50, color = "black", fill = "green") +
-  labs(title = "Distribution of Sheltered Homeless Population Using Emergency Shelters", 
+  labs(title = "Use of Emergency Shelters", 
+       subtitle = "Distribution of Sheltered Homeless Population Using Emergency Shelters", 
        x = "% Sheltered - ES",
        y = "Number of CoCs",
-       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.")
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
+  theme_minimal()
 
 ```
 
@@ -97,8 +102,24 @@ The histogram above shows how the percentage of the sheltered population specifi
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
+
+sub_pit2024 |>
+  filter(!is.na(overall_homeless_black_african_american_or_african) & coc_category != "" & !is.na(overall_homeless)) |>
+  mutate(pct_black = (overall_homeless_black_african_american_or_african/overall_homeless)*100) |>
+  ggplot(mapping = aes(x = pct_black, y = coc_category)) +
+  geom_boxplot(fill = "red") +
+  labs(title = "Black/African American Homeless Population by Urbanicity", 
+       subtitle = "Percentage of homeless population that is Black/African American by CoC Type",
+       x = "% Black/African American",
+       y = "CoC Type",
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
+  scale_y_discrete(labels = c("Largely Rural CoC" = "Largely Rural", "Largely Suburban CoC" = "Largely Suburban", "Major City CoC" = "Major City", "Other Largely Urban CoC" = "Other Largely Urban")) +
+  theme_minimal()
 
 
 ```
+Finally, the boxplots above show the percent of the overall homeless population that is Black, African American, or African within a CoC. These distributions are grouped by the urbanicity category of the CoC. It appears that CoCs within major cities have a greater portion of their homeless population as Black/African American (~60%) than largely rural CoCs (~15%). Black/African Americans are disproportionally represented among people experiencing homelessness and are therefore an important subpopulation of interest when examining solutions to homelessness.
 
 
