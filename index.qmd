@@ -15,11 +15,15 @@ author: Kaela Girod
 
 library(tidyverse)
 library(janitor)
+
 pit2024 <- read.csv("data/2024-PIT-Counts-by-CoC.csv")
+
 pit2024 <- clean_names(pit2024)
+
+#selecting a subset of the PIT data and converting variables to numeric
 sub_pit2024 <- pit2024 |> 
-  select(coc_number = co_c_number, coc_name = co_c_name, coc_category = co_c_category, overall_homeless, sheltered_total_homeless, unsheltered_homeless) |>
-  mutate(across(c(overall_homeless, sheltered_total_homeless, unsheltered_homeless), as.numeric))
+  select(coc_number = co_c_number, coc_name = co_c_name, coc_category = co_c_category, overall_homeless, sheltered_total_homeless, unsheltered_homeless, sheltered_es_homeless, overall_homeless_black_african_american_or_african) |>
+  mutate(across(c(overall_homeless, sheltered_total_homeless, unsheltered_homeless, sheltered_es_homeless, overall_homeless_black_african_american_or_african), as.numeric))
 
 ```
 
@@ -60,7 +64,8 @@ sub_pit2024 |>
   labs(title = "Comparison between CoC Size and Unsheltered Homelessness", 
        x = "Total Homeless Population (by CoC)",
        y = "% Unsheltered",
-       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.")
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
+  scale_x_continuous(limits = c(50, 1000))
 
 ```
 
@@ -70,9 +75,23 @@ This graph shows how the rate of unsheltered homelessness varies as the homeless
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
+sub_pit2024 |>
+  filter(!is.na(sheltered_es_homeless) & !is.na(sheltered_total_homeless)) |>
+  mutate(pct_es = (sheltered_es_homeless/sheltered_total_homeless)*100) |>
+  ggplot(mapping = aes(x = pct_es)) +
+  geom_histogram(bins = 50, color = "black", fill = "green") +
+  labs(title = "Distribution of Sheltered Homeless Population Using Emergency Shelters", 
+       x = "% Sheltered - ES",
+       y = "Number of CoCs",
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.")
 
 ```
+
+The histogram above shows how the percentage of the sheltered population specifically in emergency shelter varies across CoCs. This distribution is left skewed, with most CoCs having above 50% of their sheltered population in emergency shelter. In addition to examining unsheltered homelessness, it's also helpful to consider the types of shelter solutions used by the population that opts in, whether it's a function of beds available or preference.
+
 
 ## Visualization 4
 
