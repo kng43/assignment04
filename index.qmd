@@ -14,10 +14,12 @@ author: Kaela Girod
 #| warning: false
 
 library(tidyverse)
+library(janitor)
 pit2024 <- read.csv("data/2024-PIT-Counts-by-CoC.csv")
-pit2024 <- rename_with(.data = pit2024, .fn = tolower)
+pit2024 <- clean_names(pit2024)
 sub_pit2024 <- pit2024 |> 
-  select(coc.number, coc.name, coc.category, overall.homeless, sheltered.total.homeless, unsheltered.homeless)
+  select(coc_number = co_c_number, coc_name = co_c_name, coc_category = co_c_category, overall_homeless, sheltered_total_homeless, unsheltered_homeless) |>
+  mutate(across(c(overall_homeless, sheltered_total_homeless, unsheltered_homeless), as.numeric))
 
 ```
 
@@ -27,9 +29,9 @@ sub_pit2024 <- pit2024 |>
 #| echo: false
 
 sub_pit2024 |>
-  filter(coc.category != "") |>
+  filter(coc_category != "") |>
   ggplot() +
-  geom_bar(mapping = aes(x = coc.category), color = "white", fill = "blue", linewidth = 0.5)+
+  geom_bar(mapping = aes(x = coc_category), color = "white", fill = "blue", linewidth = 0.5)+
   labs(title = "Continuums of Care by Category", 
        subtitle = "Distribution of CoCs according to urbanicity", 
        x = "Number of CoCs",
@@ -39,17 +41,30 @@ sub_pit2024 |>
 
 ```
 
-
+This graph shows the distribution of CoCs according to their urbanicity. We can see that the largest category of CoCs is largely suburban, with over 150 Cocs. This is followed by largerly rural CoCs, other largely urban CoCs, and lastly CoCs in major cities. It's important to understand this variety in geography when designing solutions for homelessness as what works in one setting will not necessarily work in all contexts.
 
 
 ## Visualization 2
 
 ```{r}
 #| echo: false
+#| message: false
+#| warning: false
 
-
+sub_pit2024 |>
+  filter(!is.na(unsheltered_homeless) & !is.na(overall_homeless)) |>
+  mutate(pct_unsheltered = (unsheltered_homeless/overall_homeless) * 100) |>
+  ggplot(mapping = aes(x = overall_homeless, y = pct_unsheltered)) +
+  geom_point(color = "purple") +
+  geom_smooth(method = lm) +
+  labs(title = "Comparison between CoC Size and Unsheltered Homelessness", 
+       x = "Total Homeless Population (by CoC)",
+       y = "% Unsheltered",
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.")
 
 ```
+
+This graph shows how the rate of unsheltered homelessness varies as the homeless population in a CoC grows. There appears to be a slightly positive but weak relationship between the size of a CoC and the portion that endures unsheltered homelessness. This suggests that CoCs with larger homeless populations might have a greater portion unsheltered. However, other factors may contribute to the unsheltered homelessness rate in a CoC, given the weak relationship.
 
 ## Visualization 3
 
