@@ -1,0 +1,70 @@
+---
+title: "Analysis of Homeless Populations in the US"
+format: html
+embed-resources: true
+editor: visual
+author: Kaela Girod
+---
+
+2024 Point in Time Count Data obtained from <https://www.huduser.gov/portal/datasets/ahar/2024-ahar-part-1-pit-estimates-of-homelessness-in-the-us.html>.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+pit2024 <- read.csv("data/2024-PIT-Counts-by-CoC.csv")
+pit2024 <- rename_with(.data = pit2024, .fn = tolower)
+sub_pit2024 <- pit2024 |> 
+  select(coc.number, coc.name, coc.category, overall.homeless, sheltered.total.homeless, unsheltered.homeless)
+
+```
+
+## Visualization 1
+
+```{r}
+#| echo: false
+
+sub_pit2024 |>
+  filter(coc.category != "") |>
+  ggplot() +
+  geom_bar(mapping = aes(x = coc.category), color = "white", fill = "blue", linewidth = 0.5)+
+  labs(title = "Continuums of Care by Category", 
+       subtitle = "Distribution of CoCs according to urbanicity", 
+       x = "Number of CoCs",
+       y = "Community Type",
+       caption = "Source: HUD 2024 Point-In-Time (PIT) count data.") +
+  scale_x_discrete(labels = c("Largely Rural CoC" = "Largely Rural", "Largely Suburban CoC" = "Largely Suburban", "Major City CoC" = "Major City", "Other Largely Urban CoC" = "Other Largely Urban"))
+
+```
+
+
+
+
+## Visualization 2
+
+```{r}
+#| echo: false
+
+
+
+```
+
+## Visualization 3
+
+```{r}
+#| echo: false
+
+
+```
+
+## Visualization 4
+
+```{r}
+#| echo: false
+
+
+```
+
+
